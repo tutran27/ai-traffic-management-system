@@ -1,0 +1,118 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+*.egg
+.eggs/
+*.whl
+
+# Virtual Environments
+.venv/
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# Testing, Linting & Coverage
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.eslintcache
+.ipynb_checkpoints/
+
+# Environment Variables & Secrets
+.env
+.env.local
+.env.*.local
+*.env
+!*.env.example
+*.pem
+*.key
+
+# Node / Next.js
+node_modules/
+.next/
+frontend/.next/
+out/
+frontend/out/
+*.tsbuildinfo
+frontend/tsconfig.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.turbo/
+.vercel/
+
+# SUMO & Simulation Logs / Outputs
+*.log
+*.xml.bak
+*.tripinfo.xml
+*.summary.xml
+*.queue.xml
+
+# Computer Vision & Ultralytics
+runs/
+packages/cv-pipeline/runs/
+packages/cv-pipeline/models/*.pt
+packages/cv-pipeline/models/*.pth
+packages/cv-pipeline/models/*.onnx
+packages/cv-pipeline/models/*.bin
+!packages/cv-pipeline/models/.gitkeep
+# Custom YOLOv11m weights committed directly (~39 MB)
+!packages/cv-pipeline/models/best.pt
+
+# Large Video / Media Files (ignore raw test footage, keep docs assets)
+*.mp4
+*.avi
+*.mov
+*.mkv
+!docs/**
+
+# Slide Previews & Temporary Build / Test Folders
+temp_*/
+*_preview/
+*_slides_preview/
+temp_formula_test/
+temp_formulas_*/
+temp_test_formulas/
+*.pptx
+
+# Generated Evaluation Artifacts & Local DB
+artifacts/
+*.sqlite
+*.sqlite3
+*.db
+
+# AI Agents & Assistants workspace configs
+.agents/
+.gemini/
+
+# IDE & Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.sublime-project
+*.sublime-workspace
+
+# Operating System
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+
+# Misc temporary & backup files
+*.bak
+*.tmp
