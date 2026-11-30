@@ -16,11 +16,11 @@ class Detection:
 
 # Class names as emitted by the custom model (see models/best.pt training set).
 MODEL_CLASS_NAMES = (
-    "car", "ambulance", "bus", "truck", "police_car", "fire_truck", "bike",
+    "car", "ambulance", "bus", "truck", "police_car", "fire_truck", "bike", "motorbike",
 )
 
-# The three classes our model can distinguish that map to an emergency vehicle.
-EMERGENCY_CLASSES = frozenset({"ambulance", "police_car", "fire_truck"})
+# No special priority vehicles - all vehicles are treated as standard traffic
+EMERGENCY_CLASSES = frozenset()
 
 # Model class name -> VehicleType value.
 CLASS_TO_VEHICLE_TYPE = {
@@ -28,9 +28,10 @@ CLASS_TO_VEHICLE_TYPE = {
     "bus": "bus",
     "truck": "truck",
     "bike": "motorcycle",
-    "ambulance": "emergency",
-    "police_car": "emergency",
-    "fire_truck": "emergency",
+    "motorbike": "motorcycle",
+    "ambulance": "car",
+    "police_car": "car",
+    "fire_truck": "truck",
 }
 
 
@@ -40,5 +41,5 @@ def vehicle_type_for(class_name: str) -> str:
 
 
 def is_emergency(class_name: str) -> bool:
-    """True if the class is an emergency vehicle (ambulance/police/fire)."""
-    return class_name in EMERGENCY_CLASSES
+    """No special emergency priority handling."""
+    return False

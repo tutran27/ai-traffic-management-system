@@ -1,14 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useTrafficStore } from "@/store/trafficStore";
-
-const TABS = [
-  { label: "Dashboard", href: "/" },
-  { label: "Policy", href: "/policy" },
-  { label: "Lab", href: "/lab" },
-];
 
 function formatTime(seconds: number): string {
   const m = Math.floor(seconds / 60).toString().padStart(2, "0");
@@ -17,7 +9,6 @@ function formatTime(seconds: number): string {
 }
 
 export default function TopNav() {
-  const pathname = usePathname();
   const status = useTrafficStore((s) => s.status);
   const simTime = useTrafficStore((s) => s.simTime);
   const mode = useTrafficStore((s) => s.mode);
@@ -35,27 +26,13 @@ export default function TopNav() {
 
   return (
     <nav className="h-11 flex-shrink-0 bg-[#0d1117] border-b border-gray-800 flex items-center px-4 gap-3">
-      <span className="text-[13px] font-bold text-blue-400 font-mono tracking-wide mr-2">
-        TRaffic
-      </span>
-
-      <div className="flex h-full">
-        {TABS.map(({ label, href }) => {
-          const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
-          return (
-            <Link
-              key={href}
-              href={href}
-              className={`px-4 flex items-center text-xs border-b-2 transition-colors ${
-                active
-                  ? "text-gray-100 border-blue-500"
-                  : "text-gray-500 border-transparent hover:text-gray-300"
-              }`}
-            >
-              {label}
-            </Link>
-          );
-        })}
+      <div className="flex items-center gap-2">
+        <span className="text-[14px] font-bold text-blue-400 font-mono tracking-wide">
+          TRaffic
+        </span>
+        <span className="text-[11px] text-gray-500 font-medium">
+          AI Traffic Management
+        </span>
       </div>
 
       <div className="ml-auto flex items-center gap-2">

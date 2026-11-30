@@ -246,14 +246,13 @@ const VehicleDots = memo(function VehicleDots({ vehicles }: { vehicles: VehicleS
     <>
       {vehicles.map((v) => {
         const { x, y } = vehicleToSvg(v);
-        const isEmg = String(v.type) === "emergency";
         return (
           <circle
             key={v.id}
             cx={x}
             cy={y}
-            r={isEmg ? 3.5 : 2.5}
-            fill={isEmg ? "#ef4444" : "#3b82f6"}
+            r={2.5}
+            fill="#3b82f6"
             fillOpacity={0.85}
             style={{ transition: "cx 95ms linear, cy 95ms linear" }}
           />
@@ -268,9 +267,8 @@ interface Props {
 }
 
 export default function SumoGrid({ showHeat = true }: Props) {
-  const intersections   = useTrafficStore((s) => s.intersections);
-  const vehicles        = useTrafficStore((s) => s.vehicles);
-  const activeEvRoutes  = useTrafficStore((s) => s.activeEvRoutes);
+  const intersections = useTrafficStore((s) => s.intersections);
+  const vehicles = useTrafficStore((s) => s.vehicles);
 
   const byId = new Map(intersections.map((i) => [i.id, i]));
   SUMO_IDS.forEach((id) => { if (!byId.has(id)) byId.set(id, makePlaceholder(id)); });
@@ -283,31 +281,10 @@ export default function SumoGrid({ showHeat = true }: Props) {
       {/* 2. Heatmap layer */}
       {showHeat && <HeatLayer />}
 
-      {/* 3. Emergency vehicle route lines */}
-      {activeEvRoutes.map((route, ri) =>
-        route.slice(0, -1).map((fromId, si) => {
-          const toId = route[si + 1];
-          const from = NODE_POS[fromId];
-          const to   = NODE_POS[toId];
-          if (!from || !to) return null;
-          return (
-            <line
-              key={`ev-route-${ri}-${si}`}
-              x1={from.cx} y1={from.cy}
-              x2={to.cx}   y2={to.cy}
-              stroke="#ef4444"
-              strokeWidth={3}
-              strokeDasharray="8 4"
-              opacity={0.85}
-            />
-          );
-        })
-      )}
-
-      {/* 4. Smooth moving vehicle dots */}
+      {/* 3. Smooth moving vehicle dots */}
       <VehicleDots vehicles={vehicles} />
 
-      {/* 5. Intersection nodes */}
+      {/* 4. Intersection nodes */}
       {SUMO_IDS.map((id) => {
         const pos = NODE_POS[id];
         const it  = byId.get(id)!;

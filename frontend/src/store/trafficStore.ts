@@ -41,12 +41,10 @@ interface TrafficStore {
   intersections: IntersectionState[];
   vehicles: VehicleState[];
   metrics: MetricsSnapshot;
-  emergencyVehicles: EmergencyVehicleInfo[];
   selectedIntersection: string | null;
   wsConnected: boolean;
   metricsHistory: MetricsHistoryRow[];
   policyLog: Record<string, PolicyLogEntry[]>;
-  activeEvRoutes: string[][];  // Each entry is an ordered list of intersection IDs
   // The last config the user successfully started. Powers the Quick-restart
   // button + the System Summary card. null on a fresh session.
   lastStartedConfig: Partial<SimulationConfig> | null;
@@ -58,7 +56,6 @@ interface TrafficStore {
   selectIntersection: (id: string | null) => void;
   setWsConnected: (connected: boolean) => void;
   appendPolicyLog: (id: string, entry: PolicyLogEntry) => void;
-  setActiveEvRoutes: (routes: string[][]) => void;
   setLastStartedConfig: (cfg: Partial<SimulationConfig> | null) => void;
   reset: () => void;
 }
@@ -85,12 +82,10 @@ export const useTrafficStore = create<TrafficStore>((set) => ({
     avg_trip_time_s: 0,
     completed_trips: 0,
   },
-  emergencyVehicles: [],
   selectedIntersection: null,
   wsConnected: false,
   metricsHistory: [],
   policyLog: {},
-  activeEvRoutes: [],
   lastStartedConfig: null,
 
   updateFromTick: (data) =>
@@ -103,7 +98,6 @@ export const useTrafficStore = create<TrafficStore>((set) => ({
         intersections: data.intersections,
         vehicles: data.vehicles,
         metrics: data.metrics,
-        emergencyVehicles: data.emergency.active,
         metricsHistory: shouldUpdateHistory
           ? [
               ...state.metricsHistory.slice(-(MAX_HISTORY - 1)),
@@ -129,7 +123,6 @@ export const useTrafficStore = create<TrafficStore>((set) => ({
   setNetwork: (network) => set({ network }),
   selectIntersection: (id) => set({ selectedIntersection: id }),
   setWsConnected: (connected) => set({ wsConnected: connected }),
-  setActiveEvRoutes: (routes) => set({ activeEvRoutes: routes }),
   setLastStartedConfig: (cfg) => set({ lastStartedConfig: cfg }),
 
   appendPolicyLog: (id, entry) =>
@@ -151,9 +144,7 @@ export const useTrafficStore = create<TrafficStore>((set) => ({
       intersections: [],
       vehicles: [],
       metricsHistory: [],
-      emergencyVehicles: [],
       selectedIntersection: null,
       policyLog: {},
-      activeEvRoutes: [],
     }),
 }));

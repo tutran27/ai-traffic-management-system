@@ -80,7 +80,7 @@ function VehicleDots({ vehicles }: { vehicles: VehicleState[] }) {
             key={v.id}
             cx={wx(v.x)} cy={wy(v.y)}
             r={2.4}
-            fill={String(v.type) === "emergency" ? "#ef4444" : "#3b82f6"}
+            fill="#3b82f6"
             fillOpacity={0.78}
           />
         );

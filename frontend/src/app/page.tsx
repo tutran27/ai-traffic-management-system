@@ -1,15 +1,12 @@
 "use client";
 
 import { useWebSocket } from "@/hooks/useWebSocket";
-import { useTrafficStore } from "@/store/trafficStore";
 import StreetMap         from "@/components/Map/StreetMap";
 import IntersectionPanel from "@/components/Panel/IntersectionPanel";
 import MetricsPanel      from "@/components/Metrics/MetricsPanel";
 import MetricsTimeline   from "@/components/Metrics/MetricsTimeline";
 import SimControls       from "@/components/Simulation/SimControls";
 import SystemSummary     from "@/components/Simulation/SystemSummary";
-import ChatWidget        from "@/components/Chat/ChatWidget";
-import EmergencyPanel    from "@/components/Emergency/EmergencyPanel";
 
 export default function Dashboard() {
   useWebSocket();
@@ -26,8 +23,6 @@ export default function Dashboard() {
           <SystemSummary />
           <SimControls />
           <div className="border-t border-gray-800" />
-          <EmergencyPanel />
-          <div className="border-t border-gray-800" />
           <MetricsPanel />
         </div>
       </aside>
@@ -37,7 +32,6 @@ export default function Dashboard() {
         <div className="flex-1 relative overflow-hidden">
           <StreetMap />
           <IntersectionPanel />
-          <ChatWidget />
         </div>
         <MetricsTimeline />
       </main>

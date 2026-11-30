@@ -78,14 +78,13 @@ const VehicleDots = memo(function VehicleDots({ vehicles }: { vehicles: VehicleS
     <>
       {vehicles.map((v) => {
         const { x, y } = vehicleToSvg(v);
-        const isEmg = String(v.type) === "emergency";
         return (
           <circle
             key={v.id}
             cx={x}
             cy={y}
-            r={isEmg ? 3.2 : 2.2}
-            fill={isEmg ? "#ef4444" : "#3b82f6"}
+            r={2.2}
+            fill="#3b82f6"
             fillOpacity={0.85}
             style={{ transition: "cx 95ms linear, cy 95ms linear" }}
           />

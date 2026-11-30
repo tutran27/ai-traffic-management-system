@@ -1,12 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-
 import { useTrafficStore } from "@/store/trafficStore";
 import type { PolicyType } from "@/lib/types";
-
-// Mirror of SimControls' ACTIVE_VARIANT_KEY — keep them in sync.
-const ACTIVE_VARIANT_KEY = "traffic.activeVariantName";
 
 const NETWORK_LABEL: Record<string, string> = {
   arterial:        "Arterial 3×2",
@@ -20,40 +15,18 @@ const POLICY_LABEL: Record<PolicyType, string> = {
   ramp_alinea: "Ramp · ALINEA",
 };
 
-// Always-on at the top of the sidebar. Shows what the system is set up to
-// run (when idle) or what's actually running (when running). Gives the
-// demo audience one-glance context for what they're looking at.
 export default function SystemSummary() {
   const status            = useTrafficStore((s) => s.status);
   const network           = useTrafficStore((s) => s.network);
   const lastStartedConfig = useTrafficStore((s) => s.lastStartedConfig);
 
-  // Read active variant from localStorage. Re-poll on focus + storage
-  // events so changes in /policy reflect here too.
-  const [activeVariant, setActiveVariant] = useState<string>("");
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const read = () =>
-      setActiveVariant(localStorage.getItem(ACTIVE_VARIANT_KEY) ?? "");
-    read();
-    window.addEventListener("focus", read);
-    window.addEventListener("storage", read);
-    return () => {
-      window.removeEventListener("focus", read);
-      window.removeEventListener("storage", read);
-    };
-  }, []);
-
   const running = status === "running" || status === "paused";
 
-  // When running we display what we actually started with; when idle we
-  // display the current pickers (network from the store).
   const cfg = running ? lastStartedConfig : null;
   const effectiveNetwork = (cfg?.network_type ?? network) as string;
   const arterialPolicy   = (cfg?.policy_type ?? "") as PolicyType | "";
   const rampPolicy       = (cfg?.ramp_policy_type ?? "") as PolicyType | "";
 
-  // Build the "Policy" line. Combined shows two policies separated by '+'.
   let policyText = "—";
   if (running && arterialPolicy) {
     if (effectiveNetwork === "combined" && rampPolicy) {
@@ -64,7 +37,6 @@ export default function SystemSummary() {
   }
 
   const cars = cfg?.total_vehicles;
-  const variantText = activeVariant || "defaults";
 
   return (
     <div className="bg-[#0d1421] border border-gray-800 rounded-md p-2.5 font-mono text-[11px] leading-tight">
@@ -84,14 +56,7 @@ export default function SystemSummary() {
       </div>
       <Row k="Network" v={NETWORK_LABEL[effectiveNetwork] ?? effectiveNetwork} />
       <Row k="Policy"  v={policyText} />
-      <Row
-        k="Variant"
-        v={
-          cars != null
-            ? `${variantText} · ${cars} cars`
-            : variantText
-        }
-      />
+      {cars != null && <Row k="Traffic" v={`${cars} vehicles`} />}
     </div>
   );
 }

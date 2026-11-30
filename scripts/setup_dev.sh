@@ -42,7 +42,7 @@ echo ""
 echo "5. Setting up environment..."
 if [ ! -f .env ]; then
     cp .env.example .env
-    echo "Created .env from template. Please update with your Supabase credentials."
+    echo "Created .env from template."
 else
     echo ".env already exists, skipping."
 fi

@@ -284,8 +284,7 @@ class ApproachAnalyzer:
 
 def draw_overlay(frame, result: ApproachResult, lanes=None, forbidden_lines=None):
     """Annotate a BGR frame with the analyzer output: lanes (+ queue counts),
-    vehicle boxes (red for emergency, green otherwise) with class + speed, and
-    forbidden lines (thicker when a violation just fired). Mutates `frame`."""
+    vehicle boxes with class + speed, and forbidden lines. Mutates `frame`."""
     import cv2
 
     from .regions import draw_forbidden_lines, draw_lanes_overlay
@@ -296,7 +295,7 @@ def draw_overlay(frame, result: ApproachResult, lanes=None, forbidden_lines=None
 
     for v in result.vehicles:
         x1, y1, x2, y2 = [int(c) for c in v.bbox]
-        color = (0, 0, 255) if v.is_emergency else (0, 220, 0)
+        color = (0, 220, 0)
         cv2.rectangle(frame, (x1, y1), (x2, y2), color, 2)
         label = f"{v.class_name} {v.speed_kmh:.0f}km/h"
         cv2.putText(frame, label, (x1, max(12, y1 - 6)),

@@ -24,9 +24,7 @@ from .trip_time import TripTimeTracker
 def _classify_vehicle_type(vtype_id: str) -> VehicleType:
     """Map SUMO vehicle type ID to our VehicleType enum."""
     vtype_lower = vtype_id.lower()
-    if "emergency" in vtype_lower or "ambulance" in vtype_lower or "fire" in vtype_lower:
-        return VehicleType.EMERGENCY
-    if "truck" in vtype_lower:
+    if "truck" in vtype_lower or "fire" in vtype_lower:
         return VehicleType.TRUCK
     if "bus" in vtype_lower:
         return VehicleType.BUS
@@ -40,7 +38,7 @@ def get_vehicle_states(max_display: int = 400) -> tuple[list[VehicleState], int]
 
     Returns (display_vehicles, total_vehicle_count).
     Limits display vehicles to `max_display` to prevent TraCI socket bottleneck
-    and massive WebSocket JSON payloads, while keeping all emergency vehicles prioritized.
+    and massive WebSocket JSON payloads.
     """
     all_ids = traci.vehicle.getIDList()
     total_count = len(all_ids)
@@ -48,15 +46,8 @@ def get_vehicle_states(max_display: int = 400) -> tuple[list[VehicleState], int]
     if total_count <= max_display:
         selected_ids = all_ids
     else:
-        # Prioritize emergency vehicles, sample evenly across standard traffic
         step = max(1, total_count // max_display)
-        selected_ids = []
-        for i, veh_id in enumerate(all_ids):
-            vtype = traci.vehicle.getTypeID(veh_id).lower()
-            if "emergency" in vtype or "ambulance" in vtype or "fire" in vtype or i % step == 0:
-                selected_ids.append(veh_id)
-                if len(selected_ids) >= max_display:
-                    break
+        selected_ids = all_ids[::step][:max_display]
 
     vehicles = []
     for veh_id in selected_ids:
@@ -204,16 +195,13 @@ def extract_tick_data(
     intersections = get_intersection_states()
     metrics = get_metrics(vehicles, tracker, trip_tracker, total_vehicles_count=total_veh_count)
 
-    from .emergency import get_active_emergency_vehicles
-    emergency = EmergencyState(active=get_active_emergency_vehicles())
-
     return TickData(
         tick=tick,
         sim_time=sim_time,
         intersections=intersections,
         vehicles=vehicles,
         metrics=metrics,
-        emergency=emergency,
+        emergency=EmergencyState(active=[]),
     )
 
 
