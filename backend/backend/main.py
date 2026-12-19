@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .routers import (
     metrics,
+    runs,
     signals,
     simulation,
 )
@@ -20,10 +21,13 @@ async def lifespan(app: FastAPI):
     """Application startup and shutdown."""
     print("Traffic Management System starting...")
     yield
-    # Shutdown: ensure simulation is stopped
+    # Shutdown: ensure simulation is stopped and DB is closed cleanly
+    from .services.db_service import db_service
     from .services.simulation_service import sim_manager
     if sim_manager.is_running:
         await sim_manager.stop()
+    await db_service.flush()
+    db_service.close()
     print("Traffic Management System stopped.")
 
 
@@ -48,6 +52,7 @@ app.add_middleware(
 app.include_router(simulation.router, prefix="/api/sim", tags=["simulation"])
 app.include_router(signals.router, prefix="/api/signals", tags=["signals"])
 app.include_router(metrics.router, prefix="/api/metrics", tags=["metrics"])
+app.include_router(runs.router, prefix="/api/runs", tags=["runs"])
 app.include_router(ws_router)
 
 

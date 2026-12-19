@@ -38,8 +38,30 @@ async def get_current_metrics():
 async def get_metrics_history(run_id: Optional[str] = None, limit: int = 100):
     """Get historical metrics for the current or specified simulation run."""
     history = db_service.get_global_metrics(run_id=run_id, limit=limit)
+    resolved_run_id = run_id or (history[0]["run_id"] if history else sim_manager.get_info().run_id)
     return {
-        "run_id": run_id or sim_manager.get_info().run_id,
+        "run_id": resolved_run_id,
+        "count": len(history),
+        "history": history,
+    }
+
+
+@router.get("/intersections")
+async def get_intersection_metrics_history(
+    run_id: Optional[str] = None,
+    intersection_id: Optional[str] = None,
+    limit: int = 100,
+):
+    """Get historical per-intersection metrics for the current or specified run."""
+    history = db_service.get_intersection_metrics(
+        run_id=run_id,
+        intersection_id=intersection_id,
+        limit=limit,
+    )
+    resolved_run_id = run_id or (history[0]["run_id"] if history else sim_manager.get_info().run_id)
+    return {
+        "run_id": resolved_run_id,
+        "intersection_id": intersection_id,
         "count": len(history),
         "history": history,
     }
