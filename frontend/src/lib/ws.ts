@@ -11,12 +11,23 @@ class TrafficWebSocket {
   private shouldReconnect = false;
 
   connect(): void {
-    if (this.ws?.readyState === WebSocket.OPEN) return;
+    if (
+      this.ws &&
+      (this.ws.readyState === WebSocket.OPEN ||
+        this.ws.readyState === WebSocket.CONNECTING)
+    ) {
+      return;
+    }
 
     this.shouldReconnect = true;
-    this.ws = new WebSocket(WS_URL);
+    const ws = new WebSocket(WS_URL);
+    this.ws = ws;
 
-    this.ws.onopen = () => {
+    ws.onopen = () => {
+      if (!this.shouldReconnect || this.ws !== ws) {
+        ws.close();
+        return;
+      }
       console.log("[WS] Connected to traffic feed");
       if (this.reconnectTimer) {
         clearTimeout(this.reconnectTimer);
@@ -24,7 +35,7 @@ class TrafficWebSocket {
       }
     };
 
-    this.ws.onmessage = (event) => {
+    ws.onmessage = (event) => {
       try {
         const data = JSON.parse(event.data);
         this.handlers.forEach((handler) => handler(data));
@@ -33,15 +44,20 @@ class TrafficWebSocket {
       }
     };
 
-    this.ws.onclose = () => {
+    ws.onclose = () => {
+      if (this.ws === ws) {
+        this.ws = null;
+      }
       console.log("[WS] Disconnected");
       if (this.shouldReconnect) {
         this.reconnectTimer = setTimeout(() => this.connect(), 2000);
       }
     };
 
-    this.ws.onerror = (err) => {
-      console.error("[WS] Error:", err);
+    ws.onerror = (err) => {
+      if (this.shouldReconnect) {
+        console.error("[WS] Error:", err);
+      }
     };
   }
 
@@ -51,8 +67,14 @@ class TrafficWebSocket {
       clearTimeout(this.reconnectTimer);
       this.reconnectTimer = null;
     }
-    this.ws?.close();
-    this.ws = null;
+    if (this.ws) {
+      // Avoid closing while CONNECTING (e.g. React StrictMode double-mount);
+      // onopen will close it cleanly once established.
+      if (this.ws.readyState === WebSocket.OPEN) {
+        this.ws.close();
+      }
+      this.ws = null;
+    }
   }
 
   subscribe(handler: MessageHandler): () => void {

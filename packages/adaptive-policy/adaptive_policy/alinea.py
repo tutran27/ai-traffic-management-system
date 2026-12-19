@@ -65,12 +65,15 @@ class AlineaRampController:
         traci_module=None,
         params: Optional[AlineaPolicyParams] = None,
         meter_info: Optional[Dict[str, dict]] = None,
-        corridor_state=None,  # reserved for future METALINE coordination
+        corridor_state=None,  # METALINE corridor coordination state
+        enable_metaline: bool = True,
     ) -> None:
         self.traci = traci_module
         self.params = params or AlineaPolicyParams()
         self.meter_info = meter_info or {}
-        self.corridor_state = corridor_state
+        self.corridor_state: Dict[str, float] = corridor_state if isinstance(corridor_state, dict) else {}
+        self.enable_metaline = enable_metaline
+        self.external_rate_cap_vph: Optional[float] = None
         self._state: Dict[str, _MeterState] = {}
 
     # ------------------------------------------------------------------ #
@@ -141,7 +144,9 @@ class AlineaRampController:
             if occupancy_pct is not None:
                 err = p.target_occupancy_pct - occupancy_pct
                 r_new = state.r_prev + p.gain_K * err
-                state.r_prev = max(p.r_min_vph, min(p.r_max_vph, r_new))
+                r_cap = self.external_rate_cap_vph if self.external_rate_cap_vph is not None else p.r_max_vph
+                r_cap = max(p.r_min_vph, min(p.r_max_vph, r_cap))
+                state.r_prev = max(p.r_min_vph, min(r_cap, r_new))
             # If we have no occupancy reading, keep r_prev unchanged.
 
         # Convert rate (veh/h) -> red duration (s) of one metering cycle.
@@ -166,9 +171,21 @@ class AlineaRampController:
             prev_phase = st.prev_phase
             st.prev_phase = current_phase
 
-            # ALINEA update on the control-interval cadence (default 30 s).
+            # ALINEA / METALINE update on the control-interval cadence (default 30 s).
             if sim_time >= st.next_update_s:
-                occ = self._measure_occupancy(it.id)
+                local_occ = self._measure_occupancy(it.id)
+                if local_occ is not None:
+                    self.corridor_state[it.id] = local_occ
+                occ = local_occ
+                if self.enable_metaline and local_occ is not None:
+                    # Blend local occupancy with peak occupancy along same-direction corridor (E* or W*)
+                    dir_prefix = it.id[:1]
+                    peer_occs = [
+                        v for k, v in self.corridor_state.items()
+                        if k.startswith(dir_prefix)
+                    ]
+                    if peer_occs:
+                        occ = 0.7 * local_occ + 0.3 * max(peer_occs)
                 queue = self._svc_queue(it)
                 self._alinea_update(st, occ, queue)
                 st.next_update_s = sim_time + p.control_interval_s

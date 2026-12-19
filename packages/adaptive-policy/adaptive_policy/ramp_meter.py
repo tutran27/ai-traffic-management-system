@@ -33,7 +33,9 @@ from shared.types import IntersectionState, PolicyDecision, SignalCommand
 
 @dataclass
 class MeterTuning:
-    speed_threshold_mps: float = 16.7    # ≈ 60 km/h → below this, "slow"
+    speed_threshold_mps: float = 16.7       # ≈ 60 km/h (legacy midpoint)
+    speed_enter_metered_mps: float = 15.5   # ≈ 55.8 km/h → enter "metered"
+    speed_exit_metered_mps: float = 18.0    # ≈ 64.8 km/h → exit back to "free"
     green_when_free: float    = 19.0
     red_when_free: float      = 1.0
     green_when_metered: float = 5.0
@@ -147,8 +149,19 @@ class RampMeterController:
             )
             queue = self._svc_queue(it)
             override = queue >= t.svc_queue_override
-            slow    = mean_speed is not None and mean_speed < t.speed_threshold_mps
-            new_mode = "metered" if (slow and not override) else "free"
+            backpressure = getattr(self, "arterial_backpressure", False)
+            if override:
+                new_mode = "free"
+            elif backpressure:
+                new_mode = "metered"
+            elif st.mode == "free":
+                # Hysteresis: require speed below lower threshold to start metering
+                slow = mean_speed is not None and mean_speed < t.speed_enter_metered_mps
+                new_mode = "metered" if slow else "free"
+            else:
+                # Require speed above upper threshold to release back to free
+                recovered = mean_speed is not None and mean_speed > t.speed_exit_metered_mps
+                new_mode = "free" if recovered else "metered"
 
             # On entry to phase 0 (merge green) we hand TraCI the duration
             # appropriate for the current mode. SUMO will run that long

@@ -16,6 +16,7 @@ export function useSimulation() {
   const startSimulation = async (cfg: Partial<SimulationConfig> = {}) => {
     setLoading(true);
     setError(null);
+    reset();
     try {
       await api.startSimulation(cfg as Record<string, unknown>);
       setStatus("running");

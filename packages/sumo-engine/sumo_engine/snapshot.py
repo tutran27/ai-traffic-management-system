@@ -33,21 +33,33 @@ def _classify_vehicle_type(vtype_id: str) -> VehicleType:
     return VehicleType.CAR
 
 
+_DISPLAYED_VEHICLE_IDS: set[str] = set()
+
+
 def get_vehicle_states(max_display: int = 400) -> tuple[list[VehicleState], int]:
     """Extract state of active vehicles.
 
     Returns (display_vehicles, total_vehicle_count).
-    Limits display vehicles to `max_display` to prevent TraCI socket bottleneck
-    and massive WebSocket JSON payloads.
+    Uses sticky vehicle ID tracking up to `max_display` so displayed vehicles
+    remain stable across ticks instead of flickering or jumping when sampled.
     """
     all_ids = traci.vehicle.getIDList()
     total_count = len(all_ids)
 
     if total_count <= max_display:
+        _DISPLAYED_VEHICLE_IDS.clear()
+        _DISPLAYED_VEHICLE_IDS.update(all_ids)
         selected_ids = all_ids
     else:
-        step = max(1, total_count // max_display)
-        selected_ids = all_ids[::step][:max_display]
+        active_set = set(all_ids)
+        _DISPLAYED_VEHICLE_IDS.intersection_update(active_set)
+        if len(_DISPLAYED_VEHICLE_IDS) < max_display:
+            for veh_id in all_ids:
+                if veh_id not in _DISPLAYED_VEHICLE_IDS:
+                    _DISPLAYED_VEHICLE_IDS.add(veh_id)
+                    if len(_DISPLAYED_VEHICLE_IDS) >= max_display:
+                        break
+        selected_ids = [veh_id for veh_id in all_ids if veh_id in _DISPLAYED_VEHICLE_IDS]
 
     vehicles = []
     for veh_id in selected_ids:
