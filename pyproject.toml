@@ -20,6 +20,10 @@ pythonpath = [
     "backend",
 ]
 testpaths = [
+    "packages/shared/tests",
     "packages/adaptive-policy/tests",
+    "packages/sumo-engine/tests",
+    "packages/cv-pipeline/tests",
+    "backend/tests",
     "backend/smoke_tests",
 ]

@@ -61,3 +61,26 @@ def test_handles_single_child():
     decision = composite.decide([_make_intersection("B0")], sim_time=0.0)
     assert len(decision.commands) == 1
     assert decision.commands[0].intersection_id == "B0"
+
+
+def test_arterial_backpressure_caps_alinea_and_releases_when_clear():
+    from adaptive_policy.alinea import AlineaRampController
+    from shared.types import AlineaPolicyParams
+
+    params = AlineaPolicyParams(r_min_vph=300.0, r_max_vph=1800.0)
+    alinea = AlineaRampController(params=params)
+    composite = CompositePolicy([alinea], arterial_queue_threshold=12)
+
+    # Congested arterial intersection (N=6, S=6 -> sum=12 >= threshold)
+    congested_a1 = IntersectionState(
+        id="A1", signal_state="GG", phase_index=0, phase_remaining_s=5.0,
+        queue_lengths=QueueLengths(N=6, S=6), vehicle_count=12, avg_wait_s=5.0,
+    )
+    composite.decide([congested_a1], sim_time=10.0)
+    assert alinea.external_rate_cap_vph is not None
+    assert alinea.external_rate_cap_vph < params.r_max_vph
+
+    # Cleared arterial -> cap removed
+    clear_a1 = _make_intersection("A1")
+    composite.decide([clear_a1], sim_time=20.0)
+    assert alinea.external_rate_cap_vph is None
